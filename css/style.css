@@ -1,0 +1,260 @@
+@font-face{font-family:"CG";src:url(../assets/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Jost";src:url(../assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"CG";src:url(../assets/fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+:root{
+  --ease-settle:cubic-bezier(.22,.61,.36,1);
+  --ease-soft:cubic-bezier(.33,1,.68,1);
+  --ivory:rgba(251,247,239,.96);
+  --gold:rgba(201,163,92,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#d9dfd4;color:#334a3a;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{font-family:"CG",Georgia,serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+/* ---------- page backdrop (desktop) ---------- */
+.backdrop{position:fixed;inset:0;overflow:hidden;background:#2a2f27}
+.backdrop img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:0;transition:opacity 1.2s var(--ease-settle);filter:saturate(1.05)}
+.backdrop img.on{opacity:1}
+.backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 30%,rgba(20,16,10,.35) 100%)}
+
+/* ---------- device ---------- */
+.device{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#faf7ef;isolation:isolate}
+.device.is-desktop{border-radius:26px;box-shadow:0 30px 90px rgba(20,24,14,.45),0 0 0 1px rgba(255,255,255,.08)}
+.void{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;opacity:0}
+.device.has-void .void{opacity:1}
+
+.canvas{position:absolute;left:0;top:0;width:1350px;height:2400px;transform-origin:0 0}
+.device.has-void .canvas{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}
+
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;contain:layout paint}
+.scene.is-on{visibility:visible}
+.scene-inner{position:absolute;inset:0;transform-origin:50% 50%}
+.layer{position:absolute;pointer-events:none;will-change:auto}
+.layer>img{width:100%;height:100%}
+.layer.mb-multiply{mix-blend-mode:multiply}
+.layer.mb-screen{mix-blend-mode:screen}
+.paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;z-index:40}
+.paper img{width:100%;height:100%}
+
+/* text armed state */
+.tx{opacity:0}
+.tx.is-shown{opacity:1}
+.tx.wipe{-webkit-mask-image:linear-gradient(90deg,#000 0 34%,transparent 66% 100%);mask-image:linear-gradient(90deg,#000 0 34%,transparent 66% 100%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0}
+.tx.wipe.is-done{-webkit-mask-image:none;mask-image:none}
+
+/* light from inside the hotel doorway */
+.door-glow{position:absolute;width:260px;height:300px;margin:-150px 0 0 -130px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,250,236,1) 0,rgba(255,240,210,.85) 35%,rgba(255,228,180,.35) 60%,rgba(255,228,180,0) 75%)}
+
+/* aarti light */
+.aarti-orb{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#fffdf2 0,#ffe9a8 22%,rgba(255,196,92,.6) 45%,rgba(255,170,60,0) 72%);filter:drop-shadow(0 0 10px rgba(255,190,90,.9))}
+.aarti-orb.trail{filter:none}
+.warm-halo{position:absolute;width:420px;height:300px;margin:-150px 0 0 -210px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(255,226,150,.75) 0,rgba(255,200,110,.3) 40%,rgba(255,190,100,0) 70%)}
+.warm-glow{position:absolute;width:1100px;height:1300px;margin:-650px 0 0 -550px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse,rgba(255,214,120,1) 0,rgba(255,190,90,.55) 40%,rgba(255,180,80,0) 70%)}
+
+/* sangeet night */
+.night-dim{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 72%,rgba(6,14,36,.42),rgba(4,9,26,.72));pointer-events:none}
+.moon-glow{position:absolute;left:620px;top:1600px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(230,236,255,.75) 0,rgba(200,215,255,.35) 32%,rgba(180,200,255,0) 62%)}
+.beams{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.beam{position:absolute;top:1720px;width:220px;height:1500px;margin-left:-110px;transform-origin:50% 100%;translate:0 -1500px;
+  background:linear-gradient(0deg,rgba(220,232,255,.55),rgba(200,220,255,.18) 45%,rgba(200,220,255,0));clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);filter:blur(10px)}
+.beam.left{left:150px}.beam.right{left:1200px}
+.glint-s{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#fff 0 7%,rgba(235,242,255,.8) 13%,rgba(220,232,255,0) 34%),linear-gradient(90deg,transparent 47%,rgba(255,255,255,.9) 50%,transparent 53%),linear-gradient(180deg,transparent 47%,rgba(255,255,255,.9) 50%,transparent 53%);
+  animation:twinkle var(--d,2s) ease-in-out var(--dl,0s) infinite}
+.lit-wipe{-webkit-mask-image:linear-gradient(90deg,#000 0 40%,transparent 60% 100%);mask-image:linear-gradient(90deg,#000 0 40%,transparent 60% 100%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.device.night .rbtn{color:#f3eedf}
+
+/* the sky between Sangeet and Carnival */
+.tsky{position:absolute;left:0;top:0;right:0;bottom:-420px;pointer-events:none;overflow:hidden}
+.tsky i{position:absolute;inset:0}
+.tsky-night{background:linear-gradient(180deg,#0a1530 0,#0f2147 55%,#13284f 100%)}
+.tsky-dawn{opacity:0;background:linear-gradient(180deg,#5d6aa6 0,#c58bb0 40%,#f6b8a8 75%,#fdd7bf 100%)}
+.tsky-morning{opacity:0;background:linear-gradient(180deg,#f9d9e4 0,#fde9ef 45%,#fff4f1 100%)}
+.tsky-sun{left:675px;top:1900px;right:auto;bottom:auto;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,250,236,1) 0,rgba(255,226,200,.75) 18%,rgba(255,205,190,.3) 40%,rgba(255,205,190,0) 62%)}
+
+/* ring toss */
+.ring{position:absolute;left:0;top:0;width:190px;height:190px;margin:-95px 0 0 -95px;pointer-events:none;
+  background:repeating-conic-gradient(#de4f89 0 22.5deg,#fff3e6 22.5deg 45deg,#2fa894 45deg 67.5deg,#fff3e6 67.5deg 90deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 40%,#000 41.5% 69%,transparent 70.5%);mask-image:radial-gradient(circle,transparent 0 40%,#000 41.5% 69%,transparent 70.5%)}
+.ring.back{clip-path:inset(0 0 50% 0);filter:brightness(.9)}
+.ring.front{clip-path:inset(50% 0 0 0)}
+.ring.front.whole{clip-path:none}
+.win-glow{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,248,225,.95) 0,rgba(255,226,170,.45) 35%,rgba(255,220,160,0) 68%)}
+
+/* night falling in the Mayra arch, and the Sangeet sky moon */
+.arch-night{position:absolute;pointer-events:none;overflow:hidden;opacity:0;background:linear-gradient(180deg,#0b1636 0,#132a58 60%,#1d3a6a 100%);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.arch-sky{position:absolute;pointer-events:none;overflow:hidden;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.as-dusk,.as-night{position:absolute;inset:0;opacity:0}
+.as-dusk{background:linear-gradient(180deg,#f3a25c 0,#ef7f5c 38%,#d9718e 70%,#a66c9e 100%)}
+.as-night{background:linear-gradient(180deg,#0b1636 0,#132a58 60%,#1d3a6a 100%)}
+.as-sun{position:absolute;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;
+  background:radial-gradient(circle,#fff7dc 0,#ffe08c 35%,#ffab55 62%,rgba(255,150,80,0) 70%);box-shadow:0 0 140px 60px rgba(255,170,90,.45)}
+.lunar{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 42% 40%,#f5f3fb 0,#dddbec 42%,#c6c4dc 78%,#b4b2ce 100%);box-shadow:0 0 70px 26px rgba(214,220,255,.32)}
+.mayra-warm{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 30%,#ffb066 0,#ff8a4a 60%,#e0624a 100%)}
+.mayra-grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;background:rgb(34,48,104)}
+.sky-moon{position:absolute;left:1120px;top:660px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 42% 40%,#fdf6e3 0,#efe2c0 60%,#dccb9f 100%);box-shadow:0 0 60px 22px rgba(255,236,190,.28)}
+
+/* wedding: blessing petals and the chandelier */
+.chandelier-glow{position:absolute;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,244,214,1) 0,rgba(255,220,150,.6) 22%,rgba(255,200,120,.2) 45%,rgba(255,200,120,0) 66%)}
+
+/* wedding evening */
+.dusk-sky{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,#26285a 0,#4b3f7c 30%,rgba(140,90,140,.55) 55%,rgba(200,120,140,0) 75%)}
+.dusk-grade{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:multiply;background:linear-gradient(180deg,#5d5aa0 0,#7a6aa6 50%,#8a76a8 100%)}
+.fw{position:absolute;left:0;top:0;width:1350px;height:2400px;pointer-events:none}
+.mandap-lights{position:absolute;inset:0;pointer-events:none}
+.bulb{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fffbe8 0,#ffe3a0 30%,rgba(255,200,110,.45) 55%,rgba(255,190,100,0) 72%)}
+.lamp-glow{position:absolute;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,240,200,1) 0,rgba(255,210,130,.55) 30%,rgba(255,200,120,0) 66%)}
+
+/* shine sweep (masked to the layer's own art) */
+.shine{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:linear-gradient(110deg,rgba(255,255,255,0) 38%,rgba(255,250,232,.5) 50%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-repeat:no-repeat;background-position:125% 0;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+/* ---------- washes / fx ---------- */
+.sheet{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:60}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle,#fffaf0 0,rgba(255,250,235,.7) 35%,rgba(255,250,235,0) 70%);opacity:0;animation:twinkle var(--d,3s) ease-in-out var(--dl,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:var(--a,.9);transform:scale(1)}}
+
+.ripple{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:5px solid rgba(255,255,255,.85);box-shadow:0 0 16px rgba(255,255,255,.55),inset 0 0 12px rgba(255,255,255,.4);opacity:0}
+.petal{position:absolute;width:30px;height:20px;margin:-10px 0 0 -15px;border-radius:70% 0 70% 0;background:radial-gradient(ellipse at 30% 30%,#f7a7b6 0,#e05876 55%,#b8304f 100%);opacity:0;box-shadow:inset -2px -2px 4px rgba(120,20,40,.25)}
+.petal.p2{background:radial-gradient(ellipse at 30% 30%,#ffd0d8 0,#ef7f97 60%,#cf4b6a 100%)}
+.leaf{position:absolute;width:34px;height:16px;margin:-8px 0 0 -17px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#a9c27a,#6f8f45);opacity:0}
+
+/* ---------- gate ---------- */
+.gate{position:absolute;inset:0;z-index:50;perspective:1900px;perspective-origin:50% 45%}
+.gate-asm{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%}
+.gate .door{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gate .door-left{transform-origin:0% 50%}
+.gate .door-right{transform-origin:100% 50%}
+.gate .border{transform:translateZ(2px)}
+.gate .logo{transform-origin:50% 55%;transform:translateZ(3px)}
+.gate .logo-shadow{transform-origin:50% 55%;transform:translateZ(2.6px);pointer-events:none}
+.gate .logo-shadow img{filter:brightness(0) blur(14px);opacity:.42;transform:translate(10px,22px) scale(1.01)}
+.gate .door img{will-change:filter}
+.gate-light{position:absolute;left:675px;top:120px;width:1200px;height:2400px;margin-left:-600px;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse 24% 50% at 50% 50%,rgba(255,236,190,.95) 0,rgba(255,214,140,.6) 38%,rgba(255,205,130,0) 100%)}
+.gate-dust{position:absolute;inset:0;pointer-events:none}
+.gate-seam{position:absolute;left:675px;top:105px;width:10px;height:2300px;margin-left:-8px;opacity:0;pointer-events:none;border-radius:8px;
+  background:linear-gradient(180deg,rgba(255,240,200,0) 0,#fff6dc 10%,#fffdf5 50%,#fff6dc 90%,rgba(255,240,200,0) 100%);
+  box-shadow:0 0 18px 5px rgba(255,214,130,.7),0 0 50px 14px rgba(255,196,96,.3)}
+.gate-flare{position:absolute;left:675px;top:1250px;width:1700px;height:1700px;margin:-850px 0 0 -850px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,252,240,1) 0,rgba(255,232,170,.9) 14%,rgba(255,208,120,.45) 34%,rgba(255,200,110,0) 62%)}
+.gate-glitter{position:absolute;inset:0;pointer-events:none;z-index:5}
+.glint{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;opacity:0;
+  background:radial-gradient(circle,#fff 0 9%,rgba(255,236,180,.9) 16%,rgba(255,220,140,0) 38%),
+    linear-gradient(90deg,transparent 46%,#fff7dc 50%,transparent 54%),
+    linear-gradient(180deg,transparent 46%,#fff7dc 50%,transparent 54%);
+  filter:drop-shadow(0 0 6px rgba(255,200,90,.95)) drop-shadow(0 0 14px rgba(255,190,80,.6))}
+.glint.big{width:80px;height:80px;margin:-40px 0 0 -40px}
+.logo-shine{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,250,228,.0) 42%,rgba(255,250,232,.9) 50%,rgba(255,250,228,0) 58%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-repeat:no-repeat;background-position:120% 0;
+  mix-blend-mode:screen;
+  -webkit-mask-image:url(../assets/art/gate-logo.webp);mask-image:url(../assets/art/gate-logo.webp);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+
+/* ---------- hint ---------- */
+.ui{position:absolute;inset:0;z-index:70;pointer-events:none}
+.hint{position:absolute;width:0;height:0;opacity:0;transition:opacity .42s var(--ease-settle)}
+.hint.is-on{opacity:1}
+.hint.is-duck{opacity:.12;transition-duration:.26s}
+.hint-mark{position:absolute;left:-110px;top:-110px;width:220px;height:220px;transform:scale(1.5)}
+.hint-mark i{position:absolute;inset:30px;border-radius:50%;border:9px solid var(--ivory);box-shadow:0 0 24px rgba(201,163,92,.75),0 0 4px rgba(40,30,15,.35),inset 0 0 14px rgba(201,163,92,.35);opacity:0;animation:ringOut 2.2s var(--ease-soft) infinite}
+.hint-mark i+i{animation-delay:.35s}
+.hint-mark b{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle,#fffdf7 0,#fbf7ef 45%,rgba(201,163,92,.55) 100%);box-shadow:0 0 12px rgba(255,240,200,.9),0 0 3px rgba(60,40,20,.3);animation:beat 2.2s var(--ease-soft) infinite}
+@keyframes ringOut{0%{opacity:0;transform:scale(.25)}6%{opacity:1}40%,100%{opacity:0;transform:scale(1.35)}}
+@keyframes beat{0%{transform:scale(1)}4%{transform:scale(1.26)}11%{transform:scale(1)}18%{transform:scale(1.22)}26%,100%{transform:scale(1)}}
+.chip{position:absolute;left:50%;bottom:50px;transform:translate(-50%,8px);display:flex;align-items:center;gap:10px;white-space:nowrap;padding:11px 22px 11px 24px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),0 8px 26px rgba(30,40,25,.18);
+  color:#2f4636;font:500 12.5px/1 "Jost",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;
+  opacity:0;pointer-events:none;transition:opacity .4s var(--ease-settle),transform .4s var(--ease-settle)}
+.chip::after{content:"\2192";font-size:14px;letter-spacing:0;transform:translateY(-1px)}
+.chip.is-on{opacity:1;transform:translate(-50%,0)}
+.chip.night{color:#f3eedf;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.3)}
+
+.hit{position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border-radius:30px;outline:none}
+.hit:focus-visible{box-shadow:0 0 0 6px rgba(255,255,255,.7)}
+.hit[disabled]{pointer-events:none}
+
+/* ---------- chrome (device px) ---------- */
+.chrome{position:absolute;inset:0;z-index:90;pointer-events:none}
+.rbtn{position:absolute;top:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px rgba(30,40,25,.16);-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);pointer-events:auto;opacity:0;transition:opacity .35s;visibility:hidden;color:#3c3326}
+.rbtn.is-on{opacity:1;visibility:visible}
+.rbtn svg{width:18px;height:18px}
+.rbtn.back{left:14px}
+.rbtn.music{right:14px}
+.rbtn.next{right:14px;top:auto;bottom:42px}
+.dots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;padding:7px 10px;border-radius:99px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:auto;opacity:0;transition:opacity .4s}
+.dots.is-on{opacity:1}
+.dots button{width:7px;height:7px;border-radius:9px;background:rgba(60,50,35,.28);transition:width .35s var(--ease-settle),background .35s}
+.dots button[data-state=visited]{background:rgba(60,50,35,.6)}
+.dots button[data-state=current]{width:20px;background:rgba(150,110,50,.9)}
+.dots button:disabled{cursor:default}
+.night .rbtn{color:#f4ecd8;background:rgba(10,20,40,.3)}
+
+/* wedding: petal shower (above the scenes) and the top-to-bottom reveal into the closing page */
+.rain{position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.rain .petal{opacity:0;will-change:transform}
+.rain .conf{position:absolute;width:26px;height:14px;margin:-7px 0 0 -13px;border-radius:2px;background:var(--c);opacity:0;will-change:transform;box-shadow:inset -2px -2px 0 rgba(0,0,0,.08)}
+.rain .conf.sq{width:18px;height:18px;margin:-9px 0 0 -9px}
+.rain .conf.strip{width:10px;height:36px;margin:-18px 0 0 -5px;border-radius:5px}
+.petal.mg{border-radius:60% 40% 60% 40%;background:radial-gradient(ellipse at 35% 30%,#ffd66b 0,#f6a21e 55%,#d9730d 100%);box-shadow:inset -2px -2px 4px rgba(140,60,0,.25)}
+.petal.rd{background:radial-gradient(ellipse at 30% 30%,#f2606a 0,#c8102e 55%,#8e0a1f 100%);box-shadow:inset -2px -2px 4px rgba(70,0,10,.3)}
+.petal.rd2{border-radius:60% 10% 60% 10%;background:radial-gradient(ellipse at 30% 30%,#e8404f 0,#b0122a 60%,#7a0818 100%);box-shadow:inset -2px -2px 4px rgba(70,0,10,.3)}
+.petal.wh2{border-radius:60% 10% 60% 10%;background:radial-gradient(ellipse at 30% 30%,#ffffff 0,#f7f1ea 60%,#e6dacd 100%);box-shadow:inset -2px -2px 4px rgba(120,90,60,.18)}
+.petal.wh{background:radial-gradient(ellipse at 30% 30%,#fffdf6 0,#fbefe0 60%,#ecd6c0 100%);box-shadow:inset -2px -2px 4px rgba(120,90,60,.2)}
+.scene.wipe-down{-webkit-mask-image:linear-gradient(180deg,#000 0 38%,transparent 62% 100%);mask-image:linear-gradient(180deg,#000 0 38%,transparent 62% 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 100%;mask-position:0 100%}
+
+/* carnival → wedding veil */
+.veil{position:absolute;left:0;top:0;width:220%;height:100%;z-index:44;pointer-events:none;will-change:transform}
+
+/* designer credit link on the closing page */
+.lp-link{position:absolute;left:446px;top:1432px;width:446px;height:76px;z-index:36;opacity:0;pointer-events:none;border-radius:20px;cursor:pointer;display:block}
+.lp-link::after{content:"";position:absolute;left:30px;right:30px;bottom:12px;height:3px;border-radius:3px;background:rgba(74,90,42,.55)}
+.lp-link::before{content:"\2197";position:absolute;right:-26px;top:14px;font:600 34px/1 "Jost",system-ui,sans-serif;color:rgba(74,90,42,.8)}
+.lp-link:focus-visible{outline:4px solid rgba(74,90,42,.5);outline-offset:4px}
+
+/* tap effect */
+.tapfx{position:absolute;inset:0;pointer-events:none;z-index:46;overflow:hidden}
+.tapfx>i{position:absolute;opacity:0;will-change:transform}
+.tf-ring{width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:7px solid var(--rc);box-shadow:inset 0 0 18px var(--rc)}
+.tf-ring.glow{box-shadow:0 0 30px var(--rc),inset 0 0 26px var(--rc)}
+.tf-star{width:40px;height:40px;margin:-20px 0 0 -20px;background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px var(--c))}
+.tf-dot{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 4px var(--c)}
+.tf-conf{width:24px;height:12px;margin:-6px 0 0 -12px;border-radius:2px;background:var(--c)}
+
+/* closing page: lanterns, names unrolling, replay */
+.lp-wash{position:absolute;left:0;top:0;width:1350px;height:900px;pointer-events:none;opacity:0;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse 75% 70% at 50% 18%,rgba(255,226,170,.55) 0,rgba(255,232,190,.22) 50%,rgba(255,240,215,0) 100%)}
+.lp-glow{position:absolute;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,236,180,.95) 0,rgba(255,206,130,.55) 28%,rgba(255,196,120,.18) 52%,rgba(255,196,120,0) 70%)}
+.lp-core{position:absolute;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,250,228,.9) 0,rgba(255,226,160,.45) 35%,rgba(255,214,140,0) 68%)}
+.tx.roll{-webkit-mask-image:linear-gradient(180deg,#000 0 38%,transparent 62% 100%);mask-image:linear-gradient(180deg,#000 0 38%,transparent 62% 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 100%;mask-position:0 100%}
+.tx.roll.is-done{-webkit-mask-image:none;mask-image:none}
+.lp-replay{position:absolute;left:675px;top:1560px;transform:translate(-50%,0);display:flex;align-items:center;gap:22px;padding:26px 54px 26px 44px;border-radius:999px;opacity:0;pointer-events:none;z-index:35;
+  background:rgba(255,252,244,.72);border:2px solid rgba(160,120,70,.35);box-shadow:0 14px 40px rgba(90,60,30,.16);color:#7a4a2a;
+  font:500 34px/1 "Jost",system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.lp-replay svg{width:44px;height:44px}
+
+@media (prefers-reduced-motion:reduce){
+  .hint-mark i,.hint-mark b,.spark,  .hint-mark i{opacity:.5}
+}
