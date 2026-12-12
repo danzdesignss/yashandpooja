@@ -225,9 +225,10 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .rain .petal.real.rd2{background:radial-gradient(ellipse at 30% 30%,#d93a4c 0,#a5112a 55%,#6e0716 100%)}
 .rain .petal.real.wh{background:radial-gradient(ellipse at 34% 28%,#ffffff 0,#fbf3ea 55%,#e8d9c9 100%);box-shadow:inset -1px -2px 3px rgba(120,90,60,.22),inset 2px 2px 3px rgba(255,255,255,.5)}
 .rain .petal.real.wh2{background:radial-gradient(ellipse at 30% 30%,#fffdf8 0,#f4ebe1 60%,#dccbb8 100%);box-shadow:inset -1px -2px 3px rgba(120,90,60,.22),inset 2px 2px 3px rgba(255,255,255,.5)}
-.rain .conf{position:absolute;width:26px;height:14px;margin:-7px 0 0 -13px;border-radius:2px;background:var(--c);opacity:0;will-change:transform;box-shadow:inset -2px -2px 0 rgba(0,0,0,.08)}
-.rain .conf.sq{width:18px;height:18px;margin:-9px 0 0 -9px}
-.rain .conf.strip{width:10px;height:36px;margin:-18px 0 0 -5px;border-radius:5px}
+.conf-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:45}
+.conf{position:absolute;width:26px;height:14px;margin:-7px 0 0 -13px;border-radius:2px;background:var(--c);opacity:0;will-change:transform;box-shadow:inset -2px -2px 0 rgba(0,0,0,.08)}
+.conf.sq{width:18px;height:18px;margin:-9px 0 0 -9px}
+.conf.strip{width:10px;height:36px;margin:-18px 0 0 -5px;border-radius:5px}
 .petal.mg{border-radius:60% 40% 60% 40%;background:radial-gradient(ellipse at 35% 30%,#ffd66b 0,#f6a21e 55%,#d9730d 100%);box-shadow:inset -2px -2px 4px rgba(140,60,0,.25)}
 .petal.rd{background:radial-gradient(ellipse at 30% 30%,#f2606a 0,#c8102e 55%,#8e0a1f 100%);box-shadow:inset -2px -2px 4px rgba(70,0,10,.3)}
 .petal.rd2{border-radius:60% 10% 60% 10%;background:radial-gradient(ellipse at 30% 30%,#e8404f 0,#b0122a 60%,#7a0818 100%);box-shadow:inset -2px -2px 4px rgba(70,0,10,.3)}

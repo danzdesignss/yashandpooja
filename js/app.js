@@ -230,18 +230,28 @@ function hitArea(parent, [x, y, w, h], label, onTap) {
 
 /* ---------------- audio ---------------- */
 const audio = (() => {
-  let a = null, on = false;
+  // the track is loaded up front so it can start the instant the gates are tapped;
+  // if the browser refuses the first play, the next tap anywhere starts it
+  let a = null, on = false, wanted = false, muted = false;
   const btn = $('.rbtn.music');
-  function fade(to, ms) { const from = a.volume, t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / ms); a.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  function start() {
-    if (!MUSIC_SRC || a) return;
-    a = new Audio(MUSIC_SRC); a.loop = true; a.volume = 0;
-    a.play().then(() => { on = true; fade(.55, 600); sync(); }).catch(() => {});
-    btn.classList.add('is-on');
+  if (MUSIC_SRC) { a = new Audio(MUSIC_SRC); a.loop = true; a.preload = 'auto'; a.volume = 1; }
+  function play() {
+    if (!a || muted) return;
+    wanted = true;
+    const p = a.play();
+    (p && p.then ? p : Promise.resolve()).then(() => { on = true; sync(); }).catch(() => { on = false; sync(); });
   }
-  function sync() { btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? ICON.sound : ICON.mute; }
-  btn.addEventListener('click', () => { if (!a) return; if (on) { a.pause(); on = false; } else { a.play(); on = true; } sync(); });
-  document.addEventListener('visibilitychange', () => { if (!a) return; if (document.hidden) a.pause(); else if (on) a.play(); });
+  function start() { if (!a) return; btn.classList.add('is-on'); play(); }
+  function sync() { btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Mute music' : 'Play music'); btn.innerHTML = on ? ICON.sound : ICON.mute; }
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!a) return;
+    if (on) { a.pause(); on = false; muted = true; sync(); }
+    else { muted = false; play(); }
+  });
+  // a later tap retries if the first attempt was blocked
+  addEventListener('pointerdown', e => { if (a && wanted && !on && !muted && !e.target.closest('.rbtn.music')) play(); }, true);
+  document.addEventListener('visibilitychange', () => { if (!a) return; if (document.hidden) a.pause(); else if (on) a.play().catch(() => {}); });
   return { start };
 })();
 
@@ -678,6 +688,7 @@ const sCarnival = (() => {
   const sc = buildScene('carnival');
   sc.title = 'Carnival';
   const L = sc.L;
+  confLayer = el('div', 'conf-layer', sc.el);   // confetti belongs to this page and leaves with it
   const TEXT = [['calendar-entry-january-31-2027', 'block', 0], ['carnival-celebration', 'wipe', 550], ['early-morning-schedule', 'block', 1000], ['abstract-grayscale-gradient-square', 'line', 380], ['outdoor-event-space-copy', 'block', 380]];
   sc.depthY = { 'abstract-geometric-pattern': .1, 'decorative-archway-with-leaves': .07, 'bush-left': -.05, 'bush-right': -.05, 'couple': -.03 };
   ['bush-left', 'bush-right', 'bush-small', 'bouquet', 'couple', 'right-sculptures'].forEach(id => L[id].style.transformOrigin = '50% 100%');
@@ -795,8 +806,9 @@ function petalShower({ count = 150, spread = 2600 } = {}) {
 // confetti: pieces in the carnival colours, thrown or poured into the layer above the scenes
 const CONF_COLS = ['#de4f89', '#2fa894', '#f5c242', '#7ec8e3', '#f28c5b', '#fff3e6', '#b57edc'];
 const CONF_SHAPES = ['conf', 'conf sq', 'conf strip', 'conf'];
+let confLayer = null;   // set by the carnival page: confetti is drawn inside it, never over the wedding
 function confettiPiece(points, dur, delay) {
-  const p = el('i', CONF_SHAPES[(Math.random() * CONF_SHAPES.length) | 0], rain);
+  const p = el('i', CONF_SHAPES[(Math.random() * CONF_SHAPES.length) | 0], confLayer || rain);
   p.style.setProperty('--c', CONF_COLS[(Math.random() * CONF_COLS.length) | 0]);
   p.style.left = 0; p.style.top = 0;
   const spin = rand(360, 1080) * (Math.random() < .5 ? -1 : 1), ph = rand(0, 6.28), flips = rand(3, 7), z = rand(.8, 1.4);
@@ -830,7 +842,7 @@ function confettiBurst(x0, y0, n) {
   }
 }
 function clearConfetti() {
-  for (const c of rain.querySelectorAll('.conf')) {
+  for (const c of document.querySelectorAll('.conf')) {
     c.getAnimations().forEach(a => a.pause());
     c.animate([{ opacity: getComputedStyle(c).opacity }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).finished.then(() => c.remove()).catch(() => c.remove());
   }
@@ -873,7 +885,7 @@ const sWedding = (() => {
   async function tap() {
     if (state.done) return; state.done = true;
     hit.disabled = true; hnt?.hide();
-    petalShower({ count: 230, spread: 3000 });
+    petalShower({ count: 420, spread: 3200 });
     // the garlands stir as the petals let go
     if (!REDUCED) anim(L['top-flowers'].querySelector('img'), [{ transform: 'translateY(0)' }, { transform: 'translateY(10px)', offset: .3 }, { transform: 'translateY(-4px)', offset: .65 }, { transform: 'translateY(0)' }], { duration: 1600, easing: 'ease-in-out', fill: 'none' });
     await wait(4200);
