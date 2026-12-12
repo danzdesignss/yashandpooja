@@ -17,7 +17,7 @@ const E = {
   std: 'cubic-bezier(.4,0,.2,1)',
   out: 'cubic-bezier(.16,.8,.3,1)',
 };
-const MUSIC_SRC = ''; // drop an mp3 path here, e.g. 'assets/music.mp3'
+const MUSIC_SRC = 'assets/music.mp3'; // Leja (acoustic) — plays from the gate tap, loops; mute button top-left
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; };
@@ -258,7 +258,7 @@ const ICON = {
    ========================================================= */
 const scenes = [];
 // the tap prompt (dot + label) waits until the page's art and text have finished animating and are still
-const hintDelay = sc => Math.max(400, (sc.textDoneAt || 0) - performance.now() + 500);
+const hintDelay = sc => Math.max(300, (sc.textDoneAt || 0) - performance.now() + 250 - (sc.hintEarly || 0));
 let cur = -1, unlocked = 0, busy = false;
 
 /* ---------- Scene 1 · Yash & Pooja at the resort ---------- */
@@ -364,7 +364,7 @@ const s2 = (() => {
     hit = hitArea(sc.inner, [0, 1960, 1350, 440], 'Tap the lawn to turn the page', tap);
     sc.startAmbient();
     if (!textStarted) sc.startText(200);
-    setTimeout(() => { if (!state.done && scenes[cur] === sc) hnt = hint({ x: 675, y: 2130, label: 'Tap the lawn', delay: 150 }); }, hintDelay(sc));
+    setTimeout(() => { if (!state.done && scenes[cur] === sc) hnt = hint({ x: 675, y: 2130, label: 'Tap the lawn', delay: 150 }); }, hintDelay(Object.assign(sc, { hintEarly: 1600 })));
   };
   sc.startText = (delay) => { armText(sc); textStarted = true; textEnd = delay + revealText(sc, TEXT, delay); sc.textDoneAt = performance.now() + textEnd; };
   sc.startAmbient = () => {
@@ -545,16 +545,16 @@ const sMayra = (() => {
     const moonB = el('i', 'lunar'); inc.inner.insertBefore(moonB, inc.L['setup']);
     Object.assign(moonB.style, { left: M[0] + 'px', top: M[1] + 'px', width: MR * 2 + 'px', height: MR * 2 + 'px', margin: `${-MR}px 0 0 ${-MR}px` });
     const sx = cr.x + MA[0] - M[0], sy = cr.y + MA[1] - M[1], k = MA_R / MR;
-    const GLIDE_AT = DUSK + 200 * R, GLIDE = 2000 * R || 1;
+    const GLIDE_AT = DUSK + 100 * R, GLIDE = 1700 * R || 1;
     anim(moonB, [{ opacity: 1, transform: `translate3d(${sx}px,${sy}px,0) scale(${k})` }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: GLIDE, delay: GLIDE_AT, easing: 'cubic-bezier(.55,0,.25,1)' });
     // Mayra dissolves into the night
     const a = anim(sc.el, [{ opacity: 1 }, { opacity: 1, offset: DUSK / D }, { opacity: 0 }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     // the stage builds in around the moon; its own moon fades in exactly under ours, then ours lets go
-    const end = inc.build?.(GLIDE_AT + GLIDE - 900 * R, { still: ['setup'] }) || D;
+    const end = inc.build?.(GLIDE_AT + GLIDE - 1300 * R, { still: ['setup'] }) || D;
     const fadeOut = anim(moonB, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 * R || 1, delay: GLIDE_AT + GLIDE + 700 * R, easing: ez, fill: 'forwards', composite: 'replace' });
     fadeOut.finished.then(() => moonB.remove()).catch(() => moonB.remove());
     inc.startAmbient?.();
-    inc.startText?.(Math.max(GLIDE_AT + GLIDE, end - 900 * R));
+    inc.startText?.(GLIDE_AT + 300 * R);
     await done(a);
     sky.remove(); grade.remove(); warm.remove();
   };
@@ -589,7 +589,7 @@ const sSangeet = (() => {
     hit = hitArea(sc.inner, [260, 1460, 830, 840], 'Turn on the lights', tap);
     sc.startAmbient();
     if (!textStarted) sc.startText(250);
-    setTimeout(() => { if (!state.done && scenes[cur] === sc) hnt = hint({ x: 675, y: 1700, label: 'Turn on the lights', night: true, delay: 150 }); }, hintDelay(sc));
+    setTimeout(() => { if (!state.done && scenes[cur] === sc) hnt = hint({ x: 675, y: 1700, label: 'Turn on the lights', night: true, delay: 150 }); }, hintDelay(Object.assign(sc, { hintEarly: 1600 })));
   };
   sc.prepare = () => setDark();
   // build-in from an empty night sky: what comes in, in what order, and from where
@@ -750,15 +750,18 @@ const sCarnival = (() => {
   sc.forward = async (inc) => {
     const D = REDUCED ? 1 : 2800;
     sc.el.style.zIndex = 2; inc.el.style.zIndex = 1;
-    confettiCurtain(230, 1300);
+    confettiCurtain(200, 900);
     for (const [id] of TEXT) if (L[id]) anim(L[id], [{ opacity: parseFloat(L[id].dataset.o || 1) }, { opacity: 0 }], { duration: 700, easing: 'ease-in-out' });
     const a = anim(sc.el, [{ opacity: 1 }, { opacity: 1, offset: .38 }, { opacity: 0, offset: .72 }, { opacity: 0 }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     const settle = anim(inc.inner, [{ transform: 'scale(1.05)' }, { transform: 'scale(1.05)', offset: .35 }, { transform: 'none' }], { duration: D + 600, easing: 'cubic-bezier(.25,.6,.3,1)' });
     inc.startAmbient?.();
     inc.startText?.(D * .7);
+    // the confetti is gone before the wedding is fully in view
+    setTimeout(clearConfetti, REDUCED ? 0 : D * .58);
     await done(a);
     done(settle).then(() => settle.cancel());
   };
+  sc.leave = (orig => () => { orig(); clearConfetti(); })(sc.leave);
   return sc;
 })();
 scenes.push(sCarnival);
@@ -770,16 +773,19 @@ const PETAL_KINDS = ['petal rd', 'petal wh', 'petal rd2', 'petal wh', 'petal rd'
 function petalShower({ count = 150, spread = 2600 } = {}) {
   if (REDUCED) return;
   for (let i = 0; i < count; i++) {
-    const p = el('i', PETAL_KINDS[i % PETAL_KINDS.length], rain);
-    const z = rand(1, 2.1), x0 = rand(-60, 1410), drift = rand(-240, 240), y0 = rand(-260, -60), y1 = rand(2480, 2620);
+    const p = el('i', PETAL_KINDS[i % PETAL_KINDS.length] + ' real s' + ((Math.random() * 3) | 0), rain);
+    // uneven sizes: mostly small, a few larger ones
+    const w = 9 + Math.pow(Math.random(), 1.8) * 26, h = w * rand(.72, 1.08);
+    Object.assign(p.style, { width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px', margin: `${(-h / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px` });
+    const z = rand(.85, 1.25), x0 = rand(-60, 1410), drift = rand(-240, 240), y0 = rand(-260, -60), y1 = rand(2480, 2620);
     const spin = rand(240, 760) * (Math.random() < .5 ? -1 : 1), wob = rand(40, 90), ph = rand(0, Math.PI * 2), flips = rand(1.5, 3.5);
     p.style.left = 0; p.style.top = 0;
     const N = 10, kf = [];
     for (let k = 0; k <= N; k++) {
       const t = k / N;
       const x = x0 + drift * t + Math.sin(ph + t * Math.PI * 3) * wob, y = y0 + (y1 - y0) * t;
-      const flat = .35 + .65 * Math.abs(Math.cos(ph + t * Math.PI * flips));
-      kf.push({ transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(spin * t).toFixed(1)}deg) scale(${z.toFixed(2)},${(z * flat).toFixed(2)})`, opacity: t < .04 ? t / .04 : t > .92 ? (1 - t) / .08 : 1, offset: t });
+      const tilt = (ph + t * Math.PI * flips) * 57.3;
+      kf.push({ transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(spin * t).toFixed(1)}deg) rotateX(${(tilt % 360).toFixed(0)}deg) rotateY(${((tilt * .6) % 360).toFixed(0)}deg) scale(${z.toFixed(2)})`, opacity: t < .04 ? t / .04 : t > .92 ? (1 - t) / .08 : 1, offset: t });
     }
     const delay = Math.pow(Math.random(), 1.5) * spread;
     p.animate(kf, { duration: rand(3600, 5600), delay, easing: 'linear', fill: 'both' }).finished.then(() => p.remove()).catch(() => p.remove());
@@ -821,6 +827,12 @@ function confettiBurst(x0, y0, n) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + rand(-.2, .2), v = rand(900, 2200), T = rand(2.2, 3.2);
     confettiPiece(flight(x0, y0, Math.cos(a) * v, Math.sin(a) * v - 700, T), T * 1000, rand(0, 80));
+  }
+}
+function clearConfetti() {
+  for (const c of rain.querySelectorAll('.conf')) {
+    c.getAnimations().forEach(a => a.pause());
+    c.animate([{ opacity: getComputedStyle(c).opacity }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).finished.then(() => c.remove()).catch(() => c.remove());
   }
 }
 function confettiCurtain(n, spread) {
@@ -994,7 +1006,9 @@ const sLast = (() => {
       anim(replay, [{ opacity: 0, transform: 'translate(-50%,16px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 900, easing: E.settle });
     }, end + 200);
     // petals and leaves drift down from the canopy, now and then
-    petals(16); later(() => petals(10), 2200); later(() => { petalTimer = setInterval(() => petals(7), 4800); }, 4500);
+    petals(16); later(() => petals(10), 2200); later(() => petals(7), 4500);
+    // once every name has appeared, the last petals fade away and no more fall
+    later(() => { for (const p of sc.fx.querySelectorAll('.petal,.leaf')) p.animate([{ opacity: getComputedStyle(p).opacity }, { opacity: 0 }], { duration: 900, fill: 'forwards' }).finished.then(() => p.remove()).catch(() => {}); }, end + 200);
   }
   // a few warm glints spill from a lantern as it lights
   function burst([x, y]) {
