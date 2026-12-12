@@ -9,6 +9,9 @@ import { ART } from './data.js';
 const DW = 1350, DH = 2400;
 const SRC = 'assets/art/';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// iPhone / iPad: drop the full-page paper-texture blend layers, which cost a lot of memory in Safari
+const LITE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (LITE) document.documentElement.classList.add('lite');
 const E = {
   settle: 'cubic-bezier(.22,.61,.36,1)',
   soft: 'cubic-bezier(.33,1,.68,1)',

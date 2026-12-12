@@ -27,10 +27,11 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .device.has-void .void{opacity:1}
 
 .canvas{position:absolute;left:0;top:0;width:1350px;height:2400px;transform-origin:0 0}
-.device.has-void .canvas{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}
+/* (no mask on the whole canvas: on iPhone it forced every page into one huge offscreen surface) */
+.device.has-void .canvas{box-shadow:0 0 50px 10px rgba(0,0,0,.18)}
 
-.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;contain:layout paint}
-.scene.is-on{visibility:visible}
+.scene{position:absolute;inset:0;overflow:hidden;display:none;contain:layout paint}
+.scene.is-on{display:block}
 .scene-inner{position:absolute;inset:0;transform-origin:50% 50%}
 .layer{position:absolute;pointer-events:none;will-change:auto}
 .layer>img{width:100%;height:100%}
@@ -271,3 +272,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @media (prefers-reduced-motion:reduce){
   .hint-mark i,.hint-mark b,.spark,  .hint-mark i{opacity:.5}
 }
+
+/* phones: lighter rendering so Safari on iPhone stays within its memory limit */
+@media (max-width:767px){.backdrop{display:none}}
+.lite .paper,.lite .layer.mb-multiply{display:none}
