@@ -1139,6 +1139,7 @@ function buildGate() {
   const logo = makeLayer(by('logo'), asm); logo.classList.add('logo');
   const shine = el('i', 'logo-shine', logo);
   const glitter = el('div', 'gate-glitter', g);     // sparkles that fly out at the viewer
+  for (const im of g.querySelectorAll('img[data-src]')) im.src = im.dataset.src;   // the gate always loads at once
   return { g, light, flare, dust, asm, left, right, border, seam, logo, logoShadow, shine, glitter };
 }
 
