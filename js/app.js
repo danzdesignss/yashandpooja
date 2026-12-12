@@ -533,7 +533,7 @@ const sMayra = (() => {
     const R = REDUCED ? 0 : 1, DUSK = 2600 * R, FADE = 1000 * R, D = DUSK + FADE || 1;
     sc.el.style.zIndex = 2; inc.el.style.zIndex = 1;
     inc.prepare?.();
-    if (!LITE) inc.hideForBuild?.();
+    inc.hideForBuild?.(LITE ? ['setup', 'two-people-in-formal-attire'] : null);
     const ez = 'ease-in-out';
     for (const id of ['date-notification', 'mayra', 'afternoon-time-period', 'gray-gradient-corner', 'conference-hall-venue'])
       if (L[id]) anim(L[id], [{ opacity: parseFloat(L[id].dataset.o || 1) }, { opacity: 0 }], { duration: 900 * R || 1, easing: ez });
@@ -544,36 +544,51 @@ const sMayra = (() => {
     sc.inner.insertBefore(sky, L['base-deisgn']);
     const dusk = el('i', 'as-dusk', sky), night = el('i', 'as-night', sky);
     sparkles(night, { count: LITE ? 10 : 24, box: [60, 40, 930, 1000], size: [5, 10], dur: 2400, alpha: .95 });
-    const sun = el('i', 'as-sun', sky), moonA = el('i', 'lunar', sky);
+    const sun = el('i', 'as-sun', sky);
     const SUN = [600, 420], SET = [600, 1180];          // arch-local px
     const MA = [495, 560], MA_R = 90;                    // where the moon rises to, in the arch
     Object.assign(sun.style, { left: SUN[0] + 'px', top: SUN[1] + 'px' });
-    Object.assign(moonA.style, { left: MA[0] + 'px', top: MA[1] + 'px', width: MA_R * 2 + 'px', height: MA_R * 2 + 'px', margin: `${-MA_R}px 0 0 ${-MA_R}px` });
     anim(dusk, [{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: DUSK || 1, easing: ez });
     anim(night, [{ opacity: 0 }, { opacity: 0, offset: .38 }, { opacity: 1, offset: .82 }, { opacity: 1 }], { duration: D, easing: ez });
     anim(sun, [{ transform: 'translate3d(0,0,0) scale(1)', filter: 'saturate(1)', opacity: 1 }, { transform: `translate3d(0,${(SET[1] - SUN[1]) * .55}px,0) scale(1.08)`, opacity: 1, offset: .45 }, { transform: `translate3d(0,${SET[1] - SUN[1]}px,0) scale(1.18)`, filter: 'saturate(1.4)', opacity: 0 }], { duration: DUSK * .8 || 1, easing: 'cubic-bezier(.45,0,.55,1)' });
-    anim(moonA, [{ opacity: 0, transform: 'translate3d(0,420px,0)' }, { opacity: 0, transform: 'translate3d(0,420px,0)', offset: .45 }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: DUSK || 1, easing: 'cubic-bezier(.3,.2,.3,1)' });
     // the room cools and dims as the light goes
     const grade = el('i', 'mayra-grade', sc.inner);
     const warm = el('i', 'mayra-warm', sc.inner);
     if (LITE) warm.style.display = 'none';
     else anim(warm, [{ opacity: 0 }, { opacity: .5, offset: .3 }, { opacity: 0, offset: .65 }, { opacity: 0 }], { duration: D, easing: ez });
     anim(grade, [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: .55, offset: .72 }, { opacity: .55 }], { duration: D, easing: ez });
-    // the hand-off: the Sangeet's moon starts exactly where the arch moon is
+    // ONE moon, one unbroken journey: it fades in high in the arch as the sun goes down, already drifting,
+    // and flows down — never stopping — growing until it sits on the Sangeet's own moon.
+    // It travels above both pages while Mayra fades (so it never dims or doubles), then slips in
+    // behind the Sangeet stage once Mayra has gone; both copies run the exact same motion.
     const M = [662, 1719], MR = 297;                     // the Sangeet artwork's moon (PSD px)
-    const moonB = el('i', 'lunar'); inc.inner.insertBefore(moonB, inc.L['setup']);
-    Object.assign(moonB.style, { left: M[0] + 'px', top: M[1] + 'px', width: MR * 2 + 'px', height: MR * 2 + 'px', margin: `${-MR}px 0 0 ${-MR}px` });
     const sx = cr.x + MA[0] - M[0], sy = cr.y + MA[1] - M[1], k = MA_R / MR;
-    const GLIDE_AT = DUSK + 100 * R, GLIDE = 1700 * R || 1;
-    anim(moonB, [{ opacity: 1, transform: `translate3d(${sx}px,${sy}px,0) scale(${k})` }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: GLIDE, delay: GLIDE_AT, easing: 'cubic-bezier(.55,0,.25,1)' });
+    const APPEAR = DUSK * .5, END = DUSK + 1800 * R, TRIP = END - APPEAR || 1, GLIDE_AT = APPEAR, GLIDE = TRIP;
+    const sstep = u => u * u * u * (u * (u * 6 - 15) + 10);          // smooth start and a soft landing
+    const path = [];
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24, f = sstep(u);
+      path.push({ offset: u, opacity: Math.min(1, u / .22), transform: `translate3d(${(sx * (1 - f)).toFixed(1)}px,${(sy * (1 - f)).toFixed(1)}px,0) scale(${(k + (1 - k) * f).toFixed(4)})` });
+    }
+    const moonStyle = { left: M[0] + 'px', top: M[1] + 'px', width: MR * 2 + 'px', height: MR * 2 + 'px', margin: `${-MR}px 0 0 ${-MR}px` };
+    const travel = el('i', 'lunar travel-moon'); canvas.insertBefore(travel, rain); Object.assign(travel.style, moonStyle); travel.style.zIndex = 40;
+    const moonB = el('i', 'lunar'); inc.inner.insertBefore(moonB, inc.L['setup']); Object.assign(moonB.style, moonStyle);
+    moonB.style.visibility = 'hidden';
+    for (const m of [travel, moonB]) anim(m, path, { duration: TRIP, delay: APPEAR, easing: 'linear' });
+    // once Mayra has gone, Sangeet's copy (under the night shade) shows and ours melts into it — no brightness pop
+    setTimeout(() => {
+      moonB.style.visibility = '';
+      travel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900 * R || 1, easing: 'ease-in-out', fill: 'forwards' })
+        .finished.then(() => travel.remove()).catch(() => travel.remove());
+    }, D);
     // Mayra dissolves into the night
     const a = anim(sc.el, [{ opacity: 1 }, { opacity: 1, offset: DUSK / D }, { opacity: 0 }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     // the stage builds in around the moon; its own moon fades in exactly under ours, then ours lets go
-    const end = LITE ? D : (inc.build?.(GLIDE_AT + GLIDE - 1300 * R, { still: ['setup'] }) || D);
+    const end = inc.build?.(END - 1300 * R, { still: ['setup'], only: LITE ? ['setup', 'two-people-in-formal-attire'] : null }) || D;
     const fadeOut = anim(moonB, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 * R || 1, delay: GLIDE_AT + GLIDE + 700 * R, easing: ez, fill: 'forwards', composite: 'replace' });
     fadeOut.finished.then(() => moonB.remove()).catch(() => moonB.remove());
     inc.startAmbient?.();
-    inc.startText?.(GLIDE_AT + 300 * R);
+    inc.startText?.(DUSK + 400 * R);
     await done(a);
     sky.remove(); grade.remove(); warm.remove();
   };
@@ -621,12 +636,12 @@ const sSangeet = (() => {
     { ids: ['candles', 'candles-2', 'cnadles', 'glass-candle-holder-with-flowers'], from: '0 30px', at: 1150, dur: 1200 },
     { ids: ['two-people-in-formal-attire'], from: '0 50px', at: 1500, dur: 1500 },
   ];
-  sc.hideForBuild = () => { if (REDUCED) return; BUILD.forEach(g => g.ids.forEach(id => L[id] && (L[id].style.visibility = 'hidden'))); moonGlow.style.visibility = 'hidden'; };
-  sc.build = (delay = 0, { still = [] } = {}) => {
+  sc.hideForBuild = (only = null) => { if (REDUCED) return; BUILD.forEach(g => g.ids.forEach(id => L[id] && (!only || only.includes(id)) && (L[id].style.visibility = 'hidden'))); moonGlow.style.visibility = 'hidden'; };
+  sc.build = (delay = 0, { still = [], only = null } = {}) => {
     if (REDUCED) return 0;
     let end = 0;
     BUILD.forEach(g => g.ids.forEach((id, i) => {
-      const n = L[id]; if (!n) return;
+      const n = L[id]; if (!n || (only && !only.includes(id))) return;
       const target = parseFloat(n.style.opacity || n.dataset.o || 1);
       const t = delay + g.at + i * 60;
       setTimeout(() => { n.style.visibility = ''; }, t);
