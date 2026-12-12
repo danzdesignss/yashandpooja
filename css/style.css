@@ -276,3 +276,4 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 /* phones: lighter rendering so Safari on iPhone stays within its memory limit */
 @media (max-width:767px){.backdrop{display:none}}
 .lite .paper,.lite .layer.mb-multiply{display:none}
+.lite .mayra-grade{mix-blend-mode:normal;background:rgb(12,20,52)}

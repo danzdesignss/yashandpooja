@@ -7,7 +7,7 @@ import { ART } from './data.js';
    ========================================================= */
 
 const DW = 1350, DH = 2400;
-const SRC = 'assets/art/';
+const SRC = (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (innerWidth < 768 && devicePixelRatio >= 2)) ? 'assets/art-m/' : 'assets/art/';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // iPhone / iPad: drop the full-page paper-texture blend layers, which cost a lot of memory in Safari
 const LITE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -554,7 +554,8 @@ const sMayra = (() => {
     // the room cools and dims as the light goes
     const grade = el('i', 'mayra-grade', sc.inner);
     const warm = el('i', 'mayra-warm', sc.inner);
-    anim(warm, [{ opacity: 0 }, { opacity: .5, offset: .3 }, { opacity: 0, offset: .65 }, { opacity: 0 }], { duration: D, easing: ez });
+    if (LITE) warm.style.display = 'none';
+    else anim(warm, [{ opacity: 0 }, { opacity: .5, offset: .3 }, { opacity: 0, offset: .65 }, { opacity: 0 }], { duration: D, easing: ez });
     anim(grade, [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: .55, offset: .72 }, { opacity: .55 }], { duration: D, easing: ez });
     // the hand-off: the Sangeet's moon starts exactly where the arch moon is
     const M = [662, 1719], MR = 297;                     // the Sangeet artwork's moon (PSD px)
