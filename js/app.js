@@ -35,7 +35,8 @@ const done = a => a.finished.catch(() => {});
 
 /* ---------------- stage / fit ---------------- */
 const device = $('.device'), canvas = $('.canvas'), voidImg = $('.void');
-let SCALE = 1;
+let SCALE = 1, OX = 0, OY = 0;
+const ZOOM = LITE && CSS.supports('zoom', '0.5');
 function layout() {
   const vw = innerWidth, vh = innerHeight;
   const desktop = vw >= 768 && vw / vh > 0.75;
@@ -52,8 +53,9 @@ function layout() {
   const x = (W - cw) / 2;
   const y = ch >= H ? (H - ch) * 0.5 : (H - ch) * 0.55;
   device.classList.toggle('has-void', ch < H - 2);
-  canvas.style.transform = `translate(${x}px,${y}px) scale(${s})`;
-  SCALE = s;
+  if (ZOOM) { canvas.style.zoom = s; canvas.style.transform = `translate(${x / s}px,${y / s}px)`; }
+  else canvas.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  SCALE = s; OX = x; OY = y;
 }
 let lt; addEventListener('resize', () => { cancelAnimationFrame(lt); lt = requestAnimationFrame(layout); });
 layout();
@@ -125,12 +127,12 @@ function revealText(sc, seq, start = 0) {
     if (REDUCED) { n.classList.add('is-shown'); n._swash?.show(); continue; }
     if (kind === 'block') {
       const dur = durOverride || 1400;
-      anim(n, [{ opacity: 0, transform: 'translate3d(0,18px,0) scale(.985)', filter: 'blur(7px)' }, { opacity: .55 * O, filter: 'blur(2px)', offset: .45 }, { opacity: O, transform: 'none', filter: 'blur(0px)' }], { duration: dur, delay: t, easing: 'cubic-bezier(.25,.55,.25,1)' });
+      anim(n, LITE ? [{ opacity: 0, transform: 'translate3d(0,18px,0)' }, { opacity: .55 * O, offset: .45 }, { opacity: O, transform: 'none' }] : [{ opacity: 0, transform: 'translate3d(0,18px,0) scale(.985)', filter: 'blur(7px)' }, { opacity: .55 * O, filter: 'blur(2px)', offset: .45 }, { opacity: O, transform: 'none', filter: 'blur(0px)' }], { duration: dur, delay: t, easing: 'cubic-bezier(.25,.55,.25,1)' });
       end = Math.max(end, t + dur);
     } else if (kind === 'wipe') {
       const dur = durOverride || 2100;
       n.classList.add('wipe');
-      anim(n, [{ opacity: 0, transform: 'translate3d(0,16px,0) scale(.97)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)', offset: .7 }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: dur, delay: t, easing: 'cubic-bezier(.3,.5,.3,1)' });
+      anim(n, LITE ? [{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'none', offset: .7 }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'translate3d(0,16px,0) scale(.97)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)', offset: .7 }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: dur, delay: t, easing: 'cubic-bezier(.3,.5,.3,1)' });
       const m = anim(n, [{ webkitMaskPosition: '100% 0', maskPosition: '100% 0' }, { webkitMaskPosition: '0% 0', maskPosition: '0% 0' }], { duration: dur, delay: t, easing: 'cubic-bezier(.4,.15,.3,1)' });
       m.finished.then(() => n.classList.add('is-done')).catch(() => {});
       end = Math.max(end, t + dur);
@@ -225,8 +227,8 @@ function hitArea(parent, [x, y, w, h], label, onTap) {
   Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   b.setAttribute('aria-label', label);
   b.addEventListener('click', e => {
-    const r = canvas.getBoundingClientRect();
-    const px = (e.clientX - r.left) / SCALE, py = (e.clientY - r.top) / SCALE;
+    const r = device.getBoundingClientRect();
+    const px = (e.clientX - r.left - OX) / SCALE, py = (e.clientY - r.top - OY) / SCALE;
     onTap(e.detail === 0 ? [x + w / 2, y + h / 2] : [px, py]);
   });
   return b;
@@ -334,7 +336,7 @@ const s1 = (() => {
     const NAMES = ['person-name-yash', 'basketball-video-game', 'pooja', 'line', 'january-30-31-2027', 'resort-in-surat'];
     for (const id of NAMES) if (L[id]) anim(L[id], [{ translate: '0 0', opacity: 1 }, { translate: '0 -90px', opacity: 0 }], { duration: D * .4, easing: 'cubic-bezier(.4,0,.6,1)' });
     sc.inner.style.transformOrigin = `${dx}px ${dy}px`;
-    anim(sc.inner, [{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
+    anim(sc.inner, [{ transform: 'scale(1)' }, { transform: `scale(${LITE ? 1.25 : 1.45})` }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     const pass = { 'palm-left': [-120, -60], 'palm-right': [120, -60], 'tree': [-140, 40], 'base': [0, 120] };
     for (const [id, [tx, ty]] of Object.entries(pass)) if (L[id]) anim(L[id], [{ translate: '0 0' }, { translate: `${tx}px ${ty}px` }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     const a = anim(sc.el, [{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: D, easing: 'cubic-bezier(.45,0,.4,1)' });
