@@ -267,6 +267,7 @@ const ICON = {
    SCENES
    ========================================================= */
 const scenes = [];
+let confLayer = null;   // set by the carnival page: confetti is drawn inside it, never over the wedding
 // the tap prompt (dot + label) waits until the page's art and text have finished animating and are still
 const hintDelay = sc => Math.max(300, (sc.textDoneAt || 0) - performance.now() + 250 - (sc.hintEarly || 0));
 let cur = -1, unlocked = 0, busy = false;
@@ -806,7 +807,6 @@ function petalShower({ count = 150, spread = 2600 } = {}) {
 // confetti: pieces in the carnival colours, thrown or poured into the layer above the scenes
 const CONF_COLS = ['#de4f89', '#2fa894', '#f5c242', '#7ec8e3', '#f28c5b', '#fff3e6', '#b57edc'];
 const CONF_SHAPES = ['conf', 'conf sq', 'conf strip', 'conf'];
-let confLayer = null;   // set by the carnival page: confetti is drawn inside it, never over the wedding
 function confettiPiece(points, dur, delay) {
   const p = el('i', CONF_SHAPES[(Math.random() * CONF_SHAPES.length) | 0], confLayer || rain);
   p.style.setProperty('--c', CONF_COLS[(Math.random() * CONF_COLS.length) | 0]);
