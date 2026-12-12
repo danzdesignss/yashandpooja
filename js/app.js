@@ -531,7 +531,7 @@ const sMayra = (() => {
     const R = REDUCED ? 0 : 1, DUSK = 2600 * R, FADE = 1000 * R, D = DUSK + FADE || 1;
     sc.el.style.zIndex = 2; inc.el.style.zIndex = 1;
     inc.prepare?.();
-    inc.hideForBuild?.();
+    if (!LITE) inc.hideForBuild?.();
     const ez = 'ease-in-out';
     for (const id of ['date-notification', 'mayra', 'afternoon-time-period', 'gray-gradient-corner', 'conference-hall-venue'])
       if (L[id]) anim(L[id], [{ opacity: parseFloat(L[id].dataset.o || 1) }, { opacity: 0 }], { duration: 900 * R || 1, easing: ez });
@@ -541,7 +541,7 @@ const sMayra = (() => {
     Object.assign(sky.style, { left: cr.x + 'px', top: cr.y + 'px', width: cr.w + 'px', height: cr.h + 'px', webkitMaskImage: `url("${SRC + cr.f}")`, maskImage: `url("${SRC + cr.f}")` });
     sc.inner.insertBefore(sky, L['base-deisgn']);
     const dusk = el('i', 'as-dusk', sky), night = el('i', 'as-night', sky);
-    sparkles(night, { count: 24, box: [60, 40, 930, 1000], size: [5, 10], dur: 2400, alpha: .95 });
+    sparkles(night, { count: LITE ? 10 : 24, box: [60, 40, 930, 1000], size: [5, 10], dur: 2400, alpha: .95 });
     const sun = el('i', 'as-sun', sky), moonA = el('i', 'lunar', sky);
     const SUN = [600, 420], SET = [600, 1180];          // arch-local px
     const MA = [495, 560], MA_R = 90;                    // where the moon rises to, in the arch
@@ -567,7 +567,7 @@ const sMayra = (() => {
     // Mayra dissolves into the night
     const a = anim(sc.el, [{ opacity: 1 }, { opacity: 1, offset: DUSK / D }, { opacity: 0 }], { duration: D, easing: 'cubic-bezier(.45,0,.35,1)' });
     // the stage builds in around the moon; its own moon fades in exactly under ours, then ours lets go
-    const end = inc.build?.(GLIDE_AT + GLIDE - 1300 * R, { still: ['setup'] }) || D;
+    const end = LITE ? D : (inc.build?.(GLIDE_AT + GLIDE - 1300 * R, { still: ['setup'] }) || D);
     const fadeOut = anim(moonB, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 * R || 1, delay: GLIDE_AT + GLIDE + 700 * R, easing: ez, fill: 'forwards', composite: 'replace' });
     fadeOut.finished.then(() => moonB.remove()).catch(() => moonB.remove());
     inc.startAmbient?.();
@@ -790,6 +790,7 @@ const rain = el('div', 'rain'); canvas.insertBefore(rain, ui);
 const PETAL_KINDS = ['petal rd', 'petal wh', 'petal rd2', 'petal wh', 'petal rd', 'petal wh2'];
 function petalShower({ count = 150, spread = 2600 } = {}) {
   if (REDUCED) return;
+  if (LITE) count = Math.min(count, 150);
   for (let i = 0; i < count; i++) {
     const p = el('i', PETAL_KINDS[i % PETAL_KINDS.length] + ' real s' + ((Math.random() * 3) | 0), rain);
     // uneven sizes: mostly small, a few larger ones
@@ -803,7 +804,7 @@ function petalShower({ count = 150, spread = 2600 } = {}) {
       const t = k / N;
       const x = x0 + drift * t + Math.sin(ph + t * Math.PI * 3) * wob, y = y0 + (y1 - y0) * t;
       const tilt = (ph + t * Math.PI * flips) * 57.3;
-      kf.push({ transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(spin * t).toFixed(1)}deg) rotateX(${(tilt % 360).toFixed(0)}deg) rotateY(${((tilt * .6) % 360).toFixed(0)}deg) scale(${z.toFixed(2)})`, opacity: t < .04 ? t / .04 : t > .92 ? (1 - t) / .08 : 1, offset: t });
+      kf.push({ transform: `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(spin * t).toFixed(1)}deg) ` + (LITE ? `scale(${(z * (.35 + .65 * Math.abs(Math.cos(tilt / 57.3 * .6)))).toFixed(2)},${(z * (.3 + .7 * Math.abs(Math.cos(tilt / 57.3)))).toFixed(2)})` : `rotateX(${(tilt % 360).toFixed(0)}deg) rotateY(${((tilt * .6) % 360).toFixed(0)}deg) scale(${z.toFixed(2)})`), opacity: t < .04 ? t / .04 : t > .92 ? (1 - t) / .08 : 1, offset: t });
     }
     const delay = Math.pow(Math.random(), 1.5) * spread;
     p.animate(kf, { duration: rand(3600, 5600), delay, easing: 'linear', fill: 'both' }).finished.then(() => p.remove()).catch(() => p.remove());
@@ -835,6 +836,7 @@ function flight(x0, y0, vx, vy, T, N = 14) {
 }
 function confettiCannon(x0, y0, dirDeg, n, delay = 0) {
   if (REDUCED) return;
+  if (LITE) n = Math.round(n * .45);
   for (let i = 0; i < n; i++) {
     const a = (dirDeg + rand(-20, 20)) * Math.PI / 180, v = rand(2600, 4600), T = rand(2.6, 3.8);
     confettiPiece(flight(x0, y0, Math.cos(a) * v, Math.sin(a) * v, T), T * 1000, delay + rand(0, 160));
@@ -842,6 +844,7 @@ function confettiCannon(x0, y0, dirDeg, n, delay = 0) {
 }
 function confettiBurst(x0, y0, n) {
   if (REDUCED) return;
+  if (LITE) n = Math.round(n * .45);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + rand(-.2, .2), v = rand(900, 2200), T = rand(2.2, 3.2);
     confettiPiece(flight(x0, y0, Math.cos(a) * v, Math.sin(a) * v - 700, T), T * 1000, rand(0, 80));
@@ -855,6 +858,7 @@ function clearConfetti() {
 }
 function confettiCurtain(n, spread) {
   if (REDUCED) return;
+  if (LITE) n = Math.round(n * .45);
   for (let i = 0; i < n; i++) {
     const x0 = rand(-60, 1410), y0 = rand(-300, -40), drift = rand(-200, 200), T = rand(2.4, 3.6), N = 10, w = rand(30, 80), ph = rand(0, 6.28);
     const pts = [];

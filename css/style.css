@@ -214,6 +214,8 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 /* wedding: petal shower (above the scenes) and the top-to-bottom reveal into the closing page */
 .rain{position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden}
 .rain{perspective:900px}
+.lite .rain{perspective:none}
+.lite .rain .petal.real{box-shadow:none}
 .rain .petal{opacity:0;will-change:transform}
 /* realistic wedding petals: uneven teardrop shapes, soft shading and a faint vein */
 .rain .petal.real{backface-visibility:visible;box-shadow:inset -1px -2px 3px rgba(70,0,12,.3),inset 2px 2px 3px rgba(255,255,255,.22)}
