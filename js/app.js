@@ -66,13 +66,14 @@ function setBackdrop(key) {
 }
 
 /* ---------------- layers ---------------- */
+let EAGER = true;      // page 1 and the gate load at once; later pages load only when they are near
 function makeLayer(d, parent) {
   const n = el('div', 'layer', parent);
   Object.assign(n.style, { left: d.x + 'px', top: d.y + 'px', width: d.w + 'px', height: d.h + 'px' });
   if (d.b === 'multiply') n.classList.add('mb-multiply');
   if (d.b === 'screen') n.classList.add('mb-screen');
   if (d.o) { n.style.opacity = d.o; n.dataset.o = d.o; }
-  const img = el('img', '', n); img.alt = ''; img.decoding = 'async'; img.src = SRC + d.f;
+  const img = el('img', '', n); img.alt = ''; img.decoding = 'async'; img.dataset.src = SRC + d.f; if (EAGER) img.src = img.dataset.src;
   n.dataset.id = d.id;
   return n;
 }
@@ -83,7 +84,7 @@ function buildScene(key, { paper = true } = {}) {
   const L = {};
   for (const d of ART[key]) { const n = makeLayer(d, inner); L[d.id] = n; if (d.t) n.classList.add('tx'); }
   const fx = el('div', 'fx', inner);
-  if (paper) { const p = el('div', 'paper', sec); const i = el('img', '', p); i.src = SRC + ART.root[1].f; i.alt = ''; }
+  if (paper) { const p = el('div', 'paper', sec); const i = el('img', '', p); i.dataset.src = SRC + ART.root[1].f; if (EAGER) i.src = i.dataset.src; i.alt = ''; }
   const sheet = el('div', 'sheet', sec);
   return { key, el: sec, inner, L, fx, sheet };
 }
@@ -345,6 +346,7 @@ const s1 = (() => {
   return sc;
 })();
 scenes.push(s1);
+EAGER = false;
 
 function rippleAt(parent, x, y) {
   if (REDUCED) return;
@@ -1074,11 +1076,25 @@ function complete(sc) {
   const i = scenes.indexOf(sc);
   if (i === cur && i + 1 < scenes.length) { unlocked = Math.max(unlocked, i + 1); go(i + 1, 1, true); }
 }
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function warm(sc) {
+  if (!sc) return Promise.resolve();
+  const imgs = [...sc.el.querySelectorAll('img[data-src]')];
+  for (const im of imgs) if (im.getAttribute('src') !== im.dataset.src) im.src = im.dataset.src;
+  return Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : null));
+}
+function cool(sc) { for (const im of sc.el.querySelectorAll('img[data-src]')) if (im.getAttribute('src') !== BLANK) im.src = BLANK; }
+function keepNear(i) {
+  scenes.forEach((sc, k) => { if (Math.abs(k - i) > 1) cool(sc); });
+  warm(scenes[i + 1]);
+}
 async function go(i, dir, viaComplete = false) {
   if (busy || i === cur || i < 0 || i >= scenes.length || i > unlocked) return;
   busy = true;
   const out = scenes[cur], inc = scenes[i];
   document.querySelectorAll('.hint,.chip').forEach(h => h.classList.remove('is-on'));
+  // make sure the incoming page's art is loaded before it shows (normally it was preloaded while you were on the page before)
+  await Promise.race([warm(inc), new Promise(r => setTimeout(r, 1800))]);
   inc.el.classList.add('is-on');
   device.classList.toggle('night', !!inc.night);
   if (!(dir > 0 && viaComplete && out?.forward)) inc.prepare?.();
@@ -1099,6 +1115,7 @@ async function go(i, dir, viaComplete = false) {
   inc.el.style.zIndex = '';
   cur = i;
   inc.enter();
+  keepNear(i);
   syncNav();
   busy = false;
 }
@@ -1161,7 +1178,8 @@ async function boot() {
   hitBtn.style.borderRadius = 0;
 
   // preload scene art so the doors never open onto blank paper
-  await Promise.all([...canvas.querySelectorAll('img')].map(i => i.decode?.().catch(() => {})));
+  await Promise.all([...canvas.querySelectorAll('img[src]')].map(i => i.decode?.().catch(() => {})));
+  warm(scenes[1]);   // the next page loads quietly behind the gate
 
   async function openGate() {
     if (gateOpen) return; gateOpen = true;
@@ -1209,6 +1227,7 @@ async function boot() {
   }
 }
 function afterGate() {
+  keepNear(0);
   if (/[#&?]all\b/.test(location.hash + location.search)) unlocked = scenes.length - 1;   // review mode: every scene open
   dots.classList.add('is-on');
   syncNav();
